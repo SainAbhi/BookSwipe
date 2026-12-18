@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookSwipe - Discover Your Next Read</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+
+    <nav>
+        <img src="logo.png" alt="image" height="100px" width="100px">
+        <h1>BookSwipe</h1>
+
+        <ul>
+            <li><a href="#discover">Discover</a></li>
+            <li><a href="#readlist">My Readlist</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#login">Login</a></li>
+        </ul>
+
+    </nav>
+
+</header>
+
+<section id="hero">
+
+    <h2>Discover Books Beyond Their Covers</h2>
+
+    <p>
+        Don't judge a book by its cover.
+        Discover stories based on their ideas, genres, and premises.
+    </p>
+
+    <a href="#discover">Start Discovering</a>
+
+</section>
+
+<main>
+
+    <section id="discover">
+
+        <h2>Discover Your Next Book</h2>
+
+        <article class="book-card">
+
+            <p id="Genre">Genre: Psychological Thriller</p>
+
+            <h3>Book Premise</h3>
+
+            <p id="Premise">
+                A famous painter suddenly stops speaking
+                after a mysterious incident. A therapist
+                becomes determined to uncover the truth
+                behind her silence.
+            </p>
+
+            <div class="book-actions">
+
+                <button id="Passbutton" onclick="buttonPressed(this)">Pass</button>
+                <button id="Likebutton" onclick="buttonPressed(this)">Like</button>
+
+            </div>
+
+        </article>
+
+    </section>
+
+</main>
+
+<section id="about">
+
+    <h2>About BookSwipe</h2>
+
+    <p>
+        BookSwipe is a book discovery platform that
+        helps readers discover their next favourite book
+        without judging it by its cover.
+    </p>
+
+</section>
+<script src="Day02.js"></script>
+<!-- <script src="Day03.js"></script> -->
+</body>
+
+</html>
