@@ -1,5 +1,6 @@
-
 package com.bookswipe.dto;
+
+import com.bookswipe.enums.BookVerificationStatus;
 
 public class BookResponseDTO {
 
@@ -15,6 +16,7 @@ public class BookResponseDTO {
     private String publisher;
     private String isbn;
     private Integer pages;
+    private BookVerificationStatus verificationStatus;
 
     public BookResponseDTO() {
     }
@@ -31,7 +33,8 @@ public class BookResponseDTO {
             String fullDescription,
             String publisher,
             String isbn,
-            Integer pages) {
+            Integer pages,
+            BookVerificationStatus verificationStatus) {
 
         this.id = id;
         this.title = title;
@@ -44,6 +47,7 @@ public class BookResponseDTO {
         this.fullDescription = fullDescription;
         this.publisher = publisher;
         this.isbn = isbn;
+        this.verificationStatus = verificationStatus;
         this.pages = pages;
     }
 
@@ -93,5 +97,9 @@ public class BookResponseDTO {
 
     public Integer getPages() {
         return pages;
+    }
+
+    public BookVerificationStatus getVerificationStatus() {
+        return verificationStatus;
     }
 }

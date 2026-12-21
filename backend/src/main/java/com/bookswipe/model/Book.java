@@ -1,6 +1,7 @@
 package com.bookswipe.model;
 
 import jakarta.persistence.*;
+import com.bookswipe.enums.BookVerificationStatus;
 
 @Entity
 @Table(name = "books")
@@ -29,6 +30,9 @@ public class Book {
     private String publisher;
     private String isbn;
     private Integer pages;
+
+    @Enumerated(EnumType.STRING)
+    private BookVerificationStatus verificationStatus = BookVerificationStatus.PENDING;
 
     public Book() {
     }
@@ -129,5 +133,13 @@ public class Book {
 
     public void setPages(Integer pages) {
         this.pages = pages;
+    }
+
+    public BookVerificationStatus getVerificationStatus() {
+        return verificationStatus;
+    }
+
+    public void setVerificationStatus(BookVerificationStatus verificationStatus) {
+        this.verificationStatus = verificationStatus;
     }
 }

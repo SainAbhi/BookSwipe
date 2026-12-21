@@ -1,14 +1,20 @@
 
 package com.bookswipe.controller;
 
+import com.bookswipe.dto.BookRequestDTO;
+import com.bookswipe.dto.BookResponseDTO;
 import com.bookswipe.model.Book;
 import com.bookswipe.service.BookService;
+
+import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/books")
@@ -20,40 +26,93 @@ public class HelloController {
         this.bookService = bookService;
     }
 
+    // Convert Entity to Response DTO
+    private BookResponseDTO convertToDTO(Book book) {
+
+        return new BookResponseDTO(
+                book.getId(),
+                book.getTitle(),
+                book.getAuthor(),
+                book.getGenre(),
+                book.getPremise(),
+                book.getPublishedYear(),
+                book.getLanguage(),
+                book.getCoverImage(),
+                book.getFullDescription(),
+                book.getPublisher(),
+                book.getIsbn(),
+                book.getPages(),
+                book.getVerificationStatus());
+    }
+
+    // Convert Request DTO to Entity
+    private Book convertToEntity(BookRequestDTO dto) {
+
+        Book book = new Book();
+
+        book.setTitle(dto.getTitle());
+        book.setAuthor(dto.getAuthor());
+        book.setGenre(dto.getGenre());
+        book.setPremise(dto.getPremise());
+        book.setPublishedYear(dto.getPublishedYear());
+        book.setLanguage(dto.getLanguage());
+        book.setCoverImage(dto.getCoverImage());
+        book.setFullDescription(dto.getFullDescription());
+        book.setPublisher(dto.getPublisher());
+        book.setIsbn(dto.getIsbn());
+        book.setPages(dto.getPages());
+
+        return book;
+    }
+
     // GET all books
+
     @GetMapping
-    public ResponseEntity<List<Book>> getAllBooks() {
-        return ResponseEntity.ok(bookService.getAllBooks());
+    public ResponseEntity<List<BookResponseDTO>> getAllBooks() {
+
+        List<BookResponseDTO> books = bookService.getVerifiedBooks()
+                .stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+
+        return ResponseEntity.ok(books);
     }
 
     // GET book by ID
     @GetMapping("/{id}")
-    public ResponseEntity<Book> getBookById(@PathVariable Long id) {
-
-        return bookService.getBookById(id)
-                .map(ResponseEntity::ok)
+    public ResponseEntity<BookResponseDTO> getBookById(
+            @PathVariable Long id) {
+        return bookService.getVerifiedBookById(id)
+                .map(book -> ResponseEntity.ok(convertToDTO(book)))
                 .orElse(ResponseEntity.notFound().build());
     }
 
     // POST new book
     @PostMapping
-    public ResponseEntity<Book> addBook(@RequestBody Book book) {
+    public ResponseEntity<BookResponseDTO> addBook(
+            @Valid @RequestBody BookRequestDTO dto) {
 
-        book.setId(null);
+        Book book = convertToEntity(dto);
 
         Book savedBook = bookService.addBook(book);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(savedBook);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(convertToDTO(savedBook));
     }
 
     // PUT update book
     @PutMapping("/{id}")
-    public ResponseEntity<Book> updateBook(
+    public ResponseEntity<BookResponseDTO> updateBook(
             @PathVariable Long id,
-            @RequestBody Book book) {
+            @Valid @RequestBody BookRequestDTO dto) {
+
+        Book updatedBook = convertToEntity(dto);
 
         try {
-            return ResponseEntity.ok(bookService.updateBook(id, book));
+            Book savedBook = bookService.updateBook(id, updatedBook);
+
+            return ResponseEntity.ok(convertToDTO(savedBook));
+
         } catch (RuntimeException exception) {
             return ResponseEntity.notFound().build();
         }
