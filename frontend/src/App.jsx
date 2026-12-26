@@ -1,8 +1,5 @@
 
 import { Routes, Route } from "react-router";
-import { useState } from "react";
-import { useEffect } from "react";
-import { getAllBooks } from "./services/bookService";
 
 import Navbar from "./components/Navbar";
 
@@ -17,24 +14,14 @@ import DashboardHome from "./pages/author/DashboardHome";
 import MyBooks from "./pages/author/MyBooks";
 import AddBook from "./pages/author/AddBook";
 
+import BookCatalogue from "./pages/BookCatalogue";
 import NotFound from "./pages/NotFound";
 
 function App() {
 
-    const [likedBooks, setLikedBooks] = useState([]);
-    const [currentIndex, setCurrentIndex] = useState(0);
-
-    useEffect(() => {
-
-        getAllBooks()
-            .then(response => {
-                console.log("Books received using Axios:", response.data);
-            })
-            .catch(error => {
-                console.error("Axios error:", error);
-            });
-
-    }, []);
+    // Temporary test user.
+    // Later, authentication will provide the actual user ID.
+    const userId = 1;
 
     return (
         <>
@@ -44,14 +31,7 @@ function App() {
 
                 <Route
                     path="/"
-                    element={
-                        <Home
-                            likedBooks={likedBooks}
-                            setLikedBooks={setLikedBooks}
-                            currentIndex={currentIndex}
-                            setCurrentIndex={setCurrentIndex}
-                        />
-                    }
+                    element={<Home userId={userId} />}
                 />
 
                 <Route path="/login" element={<Login />} />
@@ -60,7 +40,7 @@ function App() {
 
                 <Route
                     path="/readlist"
-                    element={<Readlist likedBooks={likedBooks} />}
+                    element={<Readlist userId={userId} />}
                 />
 
                 <Route
@@ -68,26 +48,17 @@ function App() {
                     element={<BookDetails />}
                 />
 
-                {/* Author Dashboard */}
-
                 <Route path="/author" element={<AuthorLayout />}>
 
-                    <Route
-                        index
-                        element={<DashboardHome />}
-                    />
+                    <Route index element={<DashboardHome />} />
 
-                    <Route
-                        path="books"
-                        element={<MyBooks />}
-                    />
+                    <Route path="books" element={<MyBooks />} />
 
-                    <Route
-                        path="add-book"
-                        element={<AddBook />}
-                    />
+                    <Route path="add-book" element={<AddBook />} />
 
                 </Route>
+
+                <Route path="/catalogue" element={<BookCatalogue />} />
 
                 <Route path="*" element={<NotFound />} />
 
