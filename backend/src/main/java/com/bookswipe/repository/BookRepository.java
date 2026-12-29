@@ -26,6 +26,16 @@ public interface BookRepository extends JpaRepository<Book, Long> {
 
     boolean existsByNormalizedIsbn(String normalizedIsbn);
 
+    boolean existsByNormalizedIsbnAndIdNot(
+            String normalizedIsbn,
+            Long id);
+
+    boolean existsByTitleIgnoreCaseAndAuthorIgnoreCaseAndPublisherIgnoreCaseAndIdNot(
+            String title,
+            String author,
+            String publisher,
+            Long id);
+
     boolean existsByTitleIgnoreCaseAndAuthorIgnoreCaseAndPublisherIgnoreCase(
             String title,
             String author,

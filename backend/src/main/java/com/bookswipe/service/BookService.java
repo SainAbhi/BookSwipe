@@ -61,22 +61,60 @@ public class BookService {
                         return null;
                 }
 
-                // ISBN-13 is already in canonical format.
+                // Validate ISBN-13
                 if (normalized.length() == 13) {
-                        return normalized;
-                }
 
-                // Convert ISBN-10 into ISBN-13.
-                if (normalized.length() == 10) {
-
-                        String firstTwelveDigits = "978" + normalized.substring(0, 9);
+                        if (!normalized.matches("\\d{13}")) {
+                                throw new IllegalArgumentException("Invalid ISBN-13 format");
+                        }
 
                         int sum = 0;
 
-                        for (int i = 0; i < firstTwelveDigits.length(); i++) {
+                        for (int i = 0; i < 12; i++) {
+                                int digit = Character.getNumericValue(normalized.charAt(i));
 
-                                int digit = Character.getNumericValue(
-                                                firstTwelveDigits.charAt(i));
+                                sum += (i % 2 == 0) ? digit : digit * 3;
+                        }
+
+                        int checkDigit = (10 - (sum % 10)) % 10;
+
+                        if (checkDigit != Character.getNumericValue(normalized.charAt(12))) {
+                                throw new IllegalArgumentException("Invalid ISBN-13 checksum");
+                        }
+
+                        return normalized;
+                }
+
+                // Validate ISBN-10
+                if (normalized.length() == 10) {
+
+                        if (!normalized.matches("\\d{9}[\\dX]")) {
+                                throw new IllegalArgumentException("Invalid ISBN-10 format");
+                        }
+
+                        int sum = 0;
+
+                        for (int i = 0; i < 10; i++) {
+
+                                int digit = normalized.charAt(i) == 'X'
+                                                ? 10
+                                                : Character.getNumericValue(normalized.charAt(i));
+
+                                sum += digit * (10 - i);
+                        }
+
+                        if (sum % 11 != 0) {
+                                throw new IllegalArgumentException("Invalid ISBN-10 checksum");
+                        }
+
+                        // Convert valid ISBN-10 into ISBN-13
+                        String firstTwelveDigits = "978" + normalized.substring(0, 9);
+
+                        sum = 0;
+
+                        for (int i = 0; i < 12; i++) {
+
+                                int digit = Character.getNumericValue(firstTwelveDigits.charAt(i));
 
                                 sum += (i % 2 == 0) ? digit : digit * 3;
                         }
@@ -86,7 +124,7 @@ public class BookService {
                         return firstTwelveDigits + checkDigit;
                 }
 
-                throw new IllegalArgumentException("Invalid ISBN length");
+                throw new IllegalArgumentException("ISBN must contain 10 or 13 characters");
         }
 
         // Only AUTHORS can submit books
@@ -169,6 +207,39 @@ public class BookService {
                 existingBook.setIsbn(updatedBook.getIsbn());
                 existingBook.setPages(updatedBook.getPages());
 
+                // Normalize and check ISBN
+                String normalizedIsbn = canonicalizeIsbn(updatedBook.getIsbn());
+
+                if (normalizedIsbn != null) {
+
+                        boolean duplicate = bookRepository
+                                        .existsByNormalizedIsbnAndIdNot(
+                                                        normalizedIsbn,
+                                                        id);
+
+                        if (duplicate) {
+                                throw new IllegalArgumentException(
+                                                "A book with this ISBN already exists");
+                        }
+
+                } else {
+
+                        // Check title + author + publisher if ISBN is missing
+                        boolean duplicate = bookRepository
+                                        .existsByTitleIgnoreCaseAndAuthorIgnoreCaseAndPublisherIgnoreCaseAndIdNot(
+                                                        updatedBook.getTitle(),
+                                                        updatedBook.getAuthor(),
+                                                        updatedBook.getPublisher(),
+                                                        id);
+
+                        if (duplicate) {
+                                throw new IllegalArgumentException(
+                                                "A book with the same title, author and publisher already exists");
+                        }
+                }
+
+                existingBook.setNormalizedIsbn(normalizedIsbn);
+
                 return bookRepository.save(existingBook);
         }
 
@@ -250,5 +321,13 @@ public class BookService {
         public Optional<Book> getVerifiedBookById(Long id) {
                 return bookRepository.findById(id)
                                 .filter(book -> book.getVerificationStatus() == BookVerificationStatus.VERIFIED);
+        }
+
+        // Get all books submitted by the authenticated author
+        public List<Book> getMyBooks(String email) {
+
+                User user = getUser(email);
+
+                return bookRepository.findBySubmittedBy(user);
         }
 }

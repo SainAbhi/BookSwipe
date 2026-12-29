@@ -18,6 +18,7 @@ import BookCatalogue from "./pages/BookCatalogue";
 import NotFound from "./pages/NotFound";
 
 import ProtectedRoute from "./components/ProtectedRoute";
+import AdminDashboard from "./pages/admin/AdminDashboard";
 
 function App() {
 
@@ -26,6 +27,14 @@ function App() {
             <Navbar />
 
             <Routes>
+                <Route
+                    path="/admin"
+                    element={
+                        <ProtectedRoute allowedRoles={["ADMIN"]}>
+                            <AdminDashboard />
+                        </ProtectedRoute>
+                    }
+                />
 
                 <Route
                     path="/"
@@ -54,15 +63,20 @@ function App() {
                     element={<BookDetails />}
                 />
 
-                <Route path="/author" element={<AuthorLayout />}>
 
+                <Route
+                    path="/author"
+                    element={
+                        <ProtectedRoute allowedRoles={["AUTHOR", "ADMIN"]}>
+                            <AuthorLayout />
+                        </ProtectedRoute>
+                    }
+                >
                     <Route index element={<DashboardHome />} />
-
                     <Route path="books" element={<MyBooks />} />
-
                     <Route path="add-book" element={<AddBook />} />
-
                 </Route>
+
 
                 <Route path="/catalogue" element={<BookCatalogue />} />
 

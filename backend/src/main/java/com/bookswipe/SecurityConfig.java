@@ -20,88 +20,102 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
 
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+
 @Configuration
 public class SecurityConfig {
 
-    @Bean
-    public JwtAuthenticationFilter jwtAuthenticationFilter(
-            JwtService jwtService,
-            UserRepository userRepository) {
-        return new JwtAuthenticationFilter(jwtService, userRepository);
-    }
+        @Bean
+        public JwtAuthenticationFilter jwtAuthenticationFilter(
+                        JwtService jwtService,
+                        UserRepository userRepository) {
+                return new JwtAuthenticationFilter(jwtService, userRepository);
+        }
 
-    @Bean
-    public SecurityFilterChain securityFilterChain(
-            HttpSecurity http,
-            JwtAuthenticationFilter jwtAuthenticationFilter) throws Exception {
+        @Bean
+        public SecurityFilterChain securityFilterChain(
+                        HttpSecurity http,
+                        JwtAuthenticationFilter jwtAuthenticationFilter) throws Exception {
 
-        http
-                .cors(cors -> {
-                })
-                .csrf(csrf -> csrf.disable())
+                http
+                                .cors(cors -> {
+                                })
+                                .csrf(csrf -> csrf.disable())
 
-                .sessionManagement(session -> session
-                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                                .sessionManagement(session -> session
+                                                .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
-                .formLogin(form -> form.disable())
-                .httpBasic(basic -> basic.disable())
+                                .formLogin(form -> form.disable())
+                                .httpBasic(basic -> basic.disable())
 
-                .authorizeHttpRequests(auth -> auth
+                                .authorizeHttpRequests(auth -> auth
 
-                        // Public registration and login
-                        .requestMatchers(HttpMethod.POST,
-                                "/api/users/register",
-                                "/api/users/login")
-                        .permitAll()
+                                                // Public registration and login
+                                                .requestMatchers(HttpMethod.POST,
+                                                                "/api/users/register",
+                                                                "/api/users/login")
+                                                .permitAll()
 
-                        // Only ADMIN can access admin endpoints
-                        .requestMatchers("/api/admin/**")
-                        .hasRole("ADMIN")
+                                                // Only ADMIN can access admin endpoints
+                                                .requestMatchers("/api/admin/**")
+                                                .hasRole("ADMIN")
 
-                        // Only AUTHOR can submit books
-                        .requestMatchers(HttpMethod.POST, "/api/books")
-                        .hasRole("AUTHOR")
+                                                // Only AUTHOR can submit books
+                                                .requestMatchers(HttpMethod.POST, "/api/books")
+                                                .hasRole("AUTHOR")
 
-                        // AUTHOR or ADMIN can update books
-                        .requestMatchers(HttpMethod.PUT, "/api/books/**")
-                        .hasAnyRole("AUTHOR", "ADMIN")
+                                                // AUTHOR or ADMIN can update books
+                                                .requestMatchers(HttpMethod.PUT, "/api/books/**")
+                                                .hasAnyRole("AUTHOR", "ADMIN")
 
-                        // AUTHOR or ADMIN can delete books
-                        .requestMatchers(HttpMethod.DELETE, "/api/books/**")
-                        .hasAnyRole("AUTHOR", "ADMIN")
+                                                // AUTHOR or ADMIN can delete books
+                                                .requestMatchers(HttpMethod.DELETE, "/api/books/**")
+                                                .hasAnyRole("AUTHOR", "ADMIN")
 
-                        // All other endpoints require authentication
-                        .anyRequest().authenticated())
+                                                // All other endpoints require authentication
+                                                .anyRequest().authenticated())
 
-                .addFilterBefore(
-                        jwtAuthenticationFilter,
-                        UsernamePasswordAuthenticationFilter.class);
+                                .addFilterBefore(
+                                                jwtAuthenticationFilter,
+                                                UsernamePasswordAuthenticationFilter.class);
 
-        return http.build();
-    }
+                return http.build();
+        }
 
-    @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
+        @Bean
+        public UserDetailsService userDetailsService(UserRepository userRepository) {
 
-        CorsConfiguration configuration = new CorsConfiguration();
+                return email -> userRepository.findByEmail(email)
+                                .map(user -> org.springframework.security.core.userdetails.User
+                                                .withUsername(user.getEmail())
+                                                .password(user.getPassword())
+                                                .roles(user.getRole().name())
+                                                .build())
+                                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        }
 
-        configuration.setAllowedOrigins(
-                List.of("http://localhost:5173"));
+        @Bean
+        public CorsConfigurationSource corsConfigurationSource() {
 
-        configuration.setAllowedMethods(
-                List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+                CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.setAllowedHeaders(
-                List.of("Authorization", "Content-Type"));
+                configuration.setAllowedOrigins(
+                                List.of("http://localhost:5173"));
 
-        configuration.setAllowCredentials(false);
-        configuration.setMaxAge(3600L);
+                configuration.setAllowedMethods(
+                                List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
 
-        UrlBasedCorsConfigurationSource source =
-                new UrlBasedCorsConfigurationSource();
+                configuration.setAllowedHeaders(
+                                List.of("Authorization", "Content-Type"));
 
-        source.registerCorsConfiguration("/**", configuration);
+                configuration.setAllowCredentials(false);
+                configuration.setMaxAge(3600L);
 
-        return source;
-    }
+                UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+
+                source.registerCorsConfiguration("/**", configuration);
+
+                return source;
+        }
 }

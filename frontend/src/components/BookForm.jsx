@@ -80,7 +80,7 @@ function BookForm({ onSubmit, submitting }) {
 
             <label>ISBN</label>
             <input name="isbn" value={formData.isbn}
-                onChange={handleChange} required />
+                onChange={handleChange}/>
 
             <label>Number of Pages</label>
             <input type="number" name="pages"
