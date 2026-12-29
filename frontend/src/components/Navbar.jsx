@@ -1,26 +1,49 @@
-import { NavLink } from "react-router";
+
+import { NavLink, useNavigate } from "react-router";
 import "./Navbar.css";
 
 function Navbar() {
-  return (
-    <nav className="navbar">
 
-      <h2>BookSwipe</h2>
+    const navigate = useNavigate();
 
-      <div className="nav-links">
+    const token = localStorage.getItem("token");
 
-        <NavLink to="/">Home</NavLink>
+    function handleLogout() {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
 
-        <NavLink to="/readlist">Readlist</NavLink>
+        navigate("/login");
+    }
 
-        <NavLink to="/register">Register</NavLink>
+    return (
+        <nav className="navbar">
 
-        <NavLink to="/login">Login</NavLink>
+            <h2>BookSwipe</h2>
 
-      </div>
+            <div className="nav-links">
 
-    </nav>
-  );
+                {token && (
+                    <>
+                        <NavLink to="/">Home</NavLink>
+                        <NavLink to="/readlist">Readlist</NavLink>
+
+                        <button onClick={handleLogout}>
+                            Logout
+                        </button>
+                    </>
+                )}
+
+                {!token && (
+                    <>
+                        <NavLink to="/register">Register</NavLink>
+                        <NavLink to="/login">Login</NavLink>
+                    </>
+                )}
+
+            </div>
+
+        </nav>
+    );
 }
 
 export default Navbar;

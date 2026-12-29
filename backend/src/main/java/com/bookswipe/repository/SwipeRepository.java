@@ -15,4 +15,10 @@ public interface SwipeRepository extends JpaRepository<Swipe, Long> {
     List<Swipe> findByUser(User user);
 
     List<Swipe> findByUserAndAction(User user, String action);
+
+    void deleteByUserAndBookAndAction(
+        User user,
+        Book book,
+        String action
+    );
 }

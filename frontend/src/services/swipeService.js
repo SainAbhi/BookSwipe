@@ -1,16 +1,20 @@
 
 import api from "./api";
 
-// Save a LIKE or PASS action
-export function createSwipe(userId, bookId, action) {
+// Create a swipe
+export function createSwipe(bookId, action) {
     return api.post("/swipes", {
-        userId: userId,
-        bookId: bookId,
-        action: action
+        bookId,
+        action
     });
 }
 
-// Retrieve all swipes made by a user
-export function getUserSwipes(userId) {
-    return api.get(`/swipes/${userId}`);
+// Get logged-in user's swipes
+export function getUserSwipes() {
+    return api.get("/swipes");
+}
+
+// Remove a book from Readlist
+export function removeLike(bookId) {
+    return api.delete(`/swipes/${bookId}`);
 }

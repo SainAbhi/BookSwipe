@@ -17,11 +17,9 @@ import AddBook from "./pages/author/AddBook";
 import BookCatalogue from "./pages/BookCatalogue";
 import NotFound from "./pages/NotFound";
 
-function App() {
+import ProtectedRoute from "./components/ProtectedRoute";
 
-    // Temporary test user.
-    // Later, authentication will provide the actual user ID.
-    const userId = 1;
+function App() {
 
     return (
         <>
@@ -31,17 +29,25 @@ function App() {
 
                 <Route
                     path="/"
-                    element={<Home userId={userId} />}
+                    element={
+                        <ProtectedRoute>
+                            <Home />
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
+                    path="/readlist"
+                    element={
+                        <ProtectedRoute>
+                            <Readlist />
+                        </ProtectedRoute>
+                    }
                 />
 
                 <Route path="/login" element={<Login />} />
 
                 <Route path="/register" element={<Register />} />
-
-                <Route
-                    path="/readlist"
-                    element={<Readlist userId={userId} />}
-                />
 
                 <Route
                     path="/books/:id"

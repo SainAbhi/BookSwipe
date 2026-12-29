@@ -7,6 +7,7 @@ import com.bookswipe.model.Book;
 import com.bookswipe.service.BookService;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,9 +24,12 @@ public class AdminBookController {
     }
 
     @GetMapping("/pending")
-    public ResponseEntity<List<BookResponseDTO>> getPendingBooks() {
+    public ResponseEntity<List<BookResponseDTO>> getPendingBooks(
+            Authentication authentication) {
 
-        List<BookResponseDTO> books = bookService.getPendingBooks()
+        String email = authentication.getName();
+
+        List<BookResponseDTO> books = bookService.getPendingBooks(email)
                 .stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
@@ -52,8 +56,13 @@ public class AdminBookController {
 
     @PutMapping("/{id}/approve")
     public ResponseEntity<BookResponseDTO> approveBook(
-            @PathVariable Long id) {
+            @PathVariable Long id,
+            Authentication authentication) {
+
+        String email = authentication.getName();
+
         Book book = bookService.updateVerificationStatus(
+                email,
                 id,
                 BookVerificationStatus.VERIFIED);
 
@@ -62,12 +71,16 @@ public class AdminBookController {
 
     @PutMapping("/{id}/reject")
     public ResponseEntity<BookResponseDTO> rejectBook(
-            @PathVariable Long id) {
+            @PathVariable Long id,
+            Authentication authentication) {
+
+        String email = authentication.getName();
+
         Book book = bookService.updateVerificationStatus(
+                email,
                 id,
                 BookVerificationStatus.REJECTED);
 
         return ResponseEntity.ok(convertToDTO(book));
     }
-
 }

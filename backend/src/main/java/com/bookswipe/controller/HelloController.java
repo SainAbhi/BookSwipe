@@ -10,10 +10,10 @@ import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @RestController
@@ -28,7 +28,6 @@ public class HelloController {
 
     // Convert Entity to Response DTO
     private BookResponseDTO convertToDTO(Book book) {
-
         return new BookResponseDTO(
                 book.getId(),
                 book.getTitle(),
@@ -65,8 +64,7 @@ public class HelloController {
         return book;
     }
 
-    // GET all books
-
+    // GET all verified books
     @GetMapping
     public ResponseEntity<List<BookResponseDTO>> getAllBooks() {
 
@@ -78,56 +76,83 @@ public class HelloController {
         return ResponseEntity.ok(books);
     }
 
-    // GET book by ID
+    // GET a verified book by ID
     @GetMapping("/{id}")
     public ResponseEntity<BookResponseDTO> getBookById(
             @PathVariable Long id) {
+
         return bookService.getVerifiedBookById(id)
                 .map(book -> ResponseEntity.ok(convertToDTO(book)))
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // POST new book
+    // POST a new book
     @PostMapping
-    public ResponseEntity<BookResponseDTO> addBook(
-            @Valid @RequestBody BookRequestDTO dto) {
+    public ResponseEntity<?> addBook(
+            @Valid @RequestBody BookRequestDTO dto,
+            Authentication authentication) {
+
+        String email = authentication.getName();
 
         Book book = convertToEntity(dto);
 
-        Book savedBook = bookService.addBook(book);
+        try {
+            Book savedBook = bookService.addBook(email, book);
 
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(convertToDTO(savedBook));
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(convertToDTO(savedBook));
+
+        } catch (SecurityException exception) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(exception.getMessage());
+        }
     }
 
-    // PUT update book
+    // PUT update a book
     @PutMapping("/{id}")
-    public ResponseEntity<BookResponseDTO> updateBook(
+    public ResponseEntity<?> updateBook(
             @PathVariable Long id,
-            @Valid @RequestBody BookRequestDTO dto) {
+            @Valid @RequestBody BookRequestDTO dto,
+            Authentication authentication) {
+
+        String email = authentication.getName();
 
         Book updatedBook = convertToEntity(dto);
 
         try {
-            Book savedBook = bookService.updateBook(id, updatedBook);
+            Book savedBook = bookService.updateBook(
+                    email, id, updatedBook);
 
             return ResponseEntity.ok(convertToDTO(savedBook));
+
+        } catch (SecurityException exception) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(exception.getMessage());
 
         } catch (RuntimeException exception) {
             return ResponseEntity.notFound().build();
         }
     }
 
-    // DELETE book
+    // DELETE a book
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteBook(@PathVariable Long id) {
+    public ResponseEntity<?> deleteBook(
+            @PathVariable Long id,
+            Authentication authentication) {
 
-        if (bookService.getBookById(id).isEmpty()) {
+        String email = authentication.getName();
+
+        try {
+            bookService.deleteBook(email, id);
+
+            return ResponseEntity.noContent().build();
+
+        } catch (SecurityException exception) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(exception.getMessage());
+
+        } catch (RuntimeException exception) {
             return ResponseEntity.notFound().build();
         }
-
-        bookService.deleteBook(id);
-
-        return ResponseEntity.noContent().build();
     }
 }

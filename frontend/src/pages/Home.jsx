@@ -12,7 +12,7 @@ import {
 
 import shuffleBooks from "../utils/shuffleBooks";
 
-function Home({ userId }) {
+function Home() {
 
     const [books, setBooks] = useState([]);
     const [swipes, setSwipes] = useState([]);
@@ -32,7 +32,7 @@ function Home({ userId }) {
                 const [booksResponse, swipesResponse] =
                     await Promise.all([
                         getAllBooks(),
-                        getUserSwipes(userId)
+                        getUserSwipes()
                     ]);
 
                 // Only show verified books
@@ -60,7 +60,7 @@ function Home({ userId }) {
 
         loadData();
 
-    }, [userId]);
+    }, []);
 
     // Find books that have not been swiped on
     const unseenBooks = books.filter(
@@ -82,7 +82,7 @@ function Home({ userId }) {
 
         try {
 
-            await createSwipe(userId, book.id, action);
+            await createSwipe(book.id, action);
 
             // Update local state after successful database save
             setSwipes((previousSwipes) => [

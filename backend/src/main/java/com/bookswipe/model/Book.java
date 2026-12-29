@@ -2,6 +2,7 @@ package com.bookswipe.model;
 
 import jakarta.persistence.*;
 import com.bookswipe.enums.BookVerificationStatus;
+import com.bookswipe.model.User;
 
 @Entity
 @Table(name = "books")
@@ -29,15 +30,30 @@ public class Book {
 
     private String publisher;
     private String isbn;
+    @Column(unique = true, length = 13)
+    private String normalizedIsbn;
+
     private Integer pages;
 
     @Enumerated(EnumType.STRING)
     private BookVerificationStatus verificationStatus = BookVerificationStatus.PENDING;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "submitted_by_id")
+    private User submittedBy;
+
     public Book() {
     }
 
     // Getters and Setters
+
+    public User getSubmittedBy() {
+        return submittedBy;
+    }
+
+    public void setSubmittedBy(User submittedBy) {
+        this.submittedBy = submittedBy;
+    }
 
     public Long getId() {
         return id;
@@ -142,4 +158,13 @@ public class Book {
     public void setVerificationStatus(BookVerificationStatus verificationStatus) {
         this.verificationStatus = verificationStatus;
     }
+
+    public String getNormalizedIsbn() {
+        return normalizedIsbn;
+    }
+
+    public void setNormalizedIsbn(String normalizedIsbn) {
+        this.normalizedIsbn = normalizedIsbn;
+    }
+
 }
