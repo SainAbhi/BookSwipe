@@ -1,0 +1,164 @@
+.book-details-container {
+    width: min(1100px, 92%);
+    margin: 40px auto;
+}
+
+.back-button {
+    background: none;
+    border: none;
+    color: #17233b;
+    font-weight: 600;
+    margin-bottom: 25px;
+    padding: 8px 0;
+}
+
+.back-button:hover {
+    color: #b18a43;
+}
+
+.book-details-card {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 40px;
+    background: white;
+    padding: 35px;
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(23, 35, 59, 0.08);
+}
+
+.book-details-cover {
+    width: 100%;
+    min-height: 380px;
+    background: #f0ede5;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.book-details-cover img {
+    width: 100%;
+    height: 100%;
+    min-height: 380px;
+    object-fit: cover;
+}
+
+.cover-placeholder {
+    min-height: 380px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 80px;
+}
+
+.book-details-content {
+    color: #17233b;
+}
+
+.details-label {
+    display: block;
+    color: #b18a43;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 18px;
+}
+
+.details-genre {
+    display: inline-block;
+    background: #f4efe3;
+    color: #96702e;
+    padding: 6px 13px;
+    border-radius: 20px;
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
+.book-details-content h1 {
+    font-family: Georgia, serif;
+    font-size: 36px;
+    margin-bottom: 8px;
+}
+
+.details-author {
+    color: #777;
+    font-size: 16px;
+}
+
+.details-divider {
+    height: 2px;
+    width: 55px;
+    background: #b18a43;
+    margin: 25px 0;
+}
+
+.book-details-content h3 {
+    font-family: Georgia, serif;
+    margin: 22px 0 10px;
+}
+
+.details-premise,
+.details-description {
+    color: #626262;
+    line-height: 1.8;
+    white-space: pre-line;
+}
+
+.book-metadata {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 30px;
+    padding-top: 25px;
+    border-top: 1px solid #eee9df;
+}
+
+.book-metadata div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.book-metadata span {
+    color: #888;
+    font-size: 13px;
+}
+
+.book-metadata strong {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.book-details-message {
+    text-align: center;
+    padding: 100px 20px;
+    color: #17233b;
+}
+
+.book-details-message button {
+    margin-top: 20px;
+    padding: 12px 22px;
+    background: #17233b;
+    color: white;
+    border: none;
+    border-radius: 8px;
+}
+
+@media (max-width: 700px) {
+    .book-details-card {
+        grid-template-columns: 1fr;
+        padding: 22px;
+        gap: 25px;
+    }
+
+    .book-details-cover {
+        max-width: 260px;
+        margin: auto;
+    }
+
+    .book-details-content h1 {
+        font-size: 28px;
+    }
+
+    .book-metadata {
+        grid-template-columns: 1fr;
+    }
+}

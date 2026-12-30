@@ -1,23 +1,67 @@
+
 .not-found {
+    min-height: 80vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
     text-align: center;
-    padding: 80px 20px;
+}
+
+.not-found-content {
+    max-width: 550px;
+}
+
+.not-found-label {
+    color: #b18a43;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 3px;
 }
 
 .not-found h1 {
-    font-size: 100px;
-    color: #e74c3c;
+    font-family: Georgia, serif;
+    font-size: clamp(6rem, 18vw, 11rem);
+    color: #17233b;
+    line-height: 1;
+    margin: 15px 0;
 }
 
 .not-found h2 {
-    font-size: 30px;
+    font-family: Georgia, serif;
+    font-size: 1.8rem;
+    color: #17233b;
+    margin-bottom: 15px;
 }
 
-.not-found a {
+.not-found p {
+    color: #666;
+    font-size: 1rem;
+    line-height: 1.7;
+    margin-bottom: 30px;
+}
+
+.not-found-button {
     display: inline-block;
-    margin-top: 20px;
-    padding: 12px 25px;
-    background-color: #222;
+    background-color: #17233b;
     color: white;
-    text-decoration: none;
-    border-radius: 5px;
+    padding: 13px 28px;
+    border-radius: 7px;
+    font-weight: 600;
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+.not-found-button:hover {
+    background-color: #b18a43;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 480px) {
+    .not-found h2 {
+        font-size: 1.4rem;
+    }
+
+    .not-found p {
+        font-size: 0.9rem;
+    }
 }

@@ -1,4 +1,7 @@
+
 package com.bookswipe.dto;
+
+import com.bookswipe.enums.UserRole;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -16,6 +19,8 @@ public class RegisterRequestDTO {
     @NotBlank(message = "Password is required")
     @Size(min = 8, message = "Password must contain at least 8 characters")
     private String password;
+
+    private UserRole role;
 
     public String getName() {
         return name;
@@ -39,5 +44,13 @@ public class RegisterRequestDTO {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public UserRole getRole() {
+        return role;
+    }
+
+    public void setRole(UserRole role) {
+        this.role = role;
     }
 }

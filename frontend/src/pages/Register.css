@@ -1,0 +1,134 @@
+
+.register-container {
+    min-height: calc(100vh - 65px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 45px 20px;
+    background: #f8f6f0;
+}
+
+.register-card {
+    width: 100%;
+    max-width: 460px;
+    padding: 42px;
+    background: #ffffff;
+    border: 1px solid #e9e3d5;
+    border-radius: 18px;
+    box-shadow: 0 12px 40px rgba(23, 35, 59, 0.09);
+}
+
+.register-heading {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.register-eyebrow {
+    display: block;
+    color: #b18a43;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.register-heading h1 {
+    color: #17233b;
+    font-family: Georgia, serif;
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+.register-heading p {
+    color: #777777;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.register-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.register-field label {
+    color: #17233b;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.register-field input,
+.register-field select {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #dedede;
+    border-radius: 8px;
+    background: #fcfcfa;
+    color: #17233b;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.register-field input:focus,
+.register-field select:focus {
+    border-color: #b18a43;
+    box-shadow: 0 0 0 3px rgba(177, 138, 67, 0.12);
+}
+
+.register-button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 8px;
+    border: none;
+    border-radius: 8px;
+    background: #17233b;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.register-button:hover:not(:disabled) {
+    background: #263957;
+    transform: translateY(-1px);
+}
+
+.register-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.register-error {
+    margin-bottom: 12px;
+    color: #c0392b;
+    font-size: 13px;
+}
+
+.register-login {
+    margin-top: 24px;
+    text-align: center;
+    color: #777777;
+    font-size: 14px;
+}
+
+.register-login span {
+    color: #a77b2e;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.register-login span:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+    .register-card {
+        padding: 28px 22px;
+    }
+
+    .register-heading h1 {
+        font-size: 27px;
+    }
+}

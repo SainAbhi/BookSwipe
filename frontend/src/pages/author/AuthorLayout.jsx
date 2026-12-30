@@ -1,23 +1,49 @@
+
 import { Outlet, NavLink } from "react-router";
+import "./AuthorLayout.css";
 
 function AuthorLayout() {
-
     return (
-        <div>
+        <div className="author-layout">
 
-            <h1>Author Dashboard</h1>
+            <div className="author-layout-header">
+                <h1>Author Dashboard</h1>
+                <p>Manage your books and submissions.</p>
+            </div>
 
-            <nav>
-                <NavLink to="/author">Overview</NavLink><br />
+            <nav className="author-nav">
+                <NavLink
+                    to="/author"
+                    end
+                    className={({ isActive }) =>
+                        isActive ? "author-nav-link active" : "author-nav-link"
+                    }
+                >
+                    Overview
+                </NavLink>
 
-                <NavLink to="/author/books">My Books</NavLink><br />
+                <NavLink
+                    to="/author/books"
+                    className={({ isActive }) =>
+                        isActive ? "author-nav-link active" : "author-nav-link"
+                    }
+                >
+                    My Books
+                </NavLink>
 
-                <NavLink to="/author/add-book">Add Book</NavLink><br />
+                <NavLink
+                    to="/author/add-book"
+                    className={({ isActive }) =>
+                        isActive ? "author-nav-link active" : "author-nav-link"
+                    }
+                >
+                    Add Book
+                </NavLink>
             </nav>
 
-            <hr />
-
-            <Outlet />
+            <div className="author-layout-content">
+                <Outlet />
+            </div>
 
         </div>
     );

@@ -1,9 +1,10 @@
+
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { loginUser } from "../services/userService";
+import "./Login.css";
 
 function Login() {
-
     const navigate = useNavigate();
 
     const [formData, setFormData] = useState({
@@ -15,7 +16,6 @@ function Login() {
     const [loading, setLoading] = useState(false);
 
     function handleChange(event) {
-
         const { name, value } = event.target;
 
         setFormData(previousData => ({
@@ -25,21 +25,19 @@ function Login() {
     }
 
     async function handleLogin(event) {
-
         event.preventDefault();
 
         setError("");
         setLoading(true);
 
         try {
-
             const response = await loginUser({
                 email: formData.email,
                 password: formData.password
             });
 
-            // Save authentication details
             localStorage.setItem("token", response.data.token);
+
             localStorage.setItem("user", JSON.stringify({
                 id: response.data.id,
                 name: response.data.name,
@@ -50,60 +48,85 @@ function Login() {
             alert("Login successful!");
 
             navigate("/");
-
         } catch (err) {
-
             setError(
                 err.response?.data?.error ||
                 "Login failed. Please check your credentials."
             );
-
         } finally {
-
             setLoading(false);
         }
     }
 
     return (
-        <div>
+        <div className="login-container">
 
-            <h1>Login</h1>
+            <div className="login-card">
 
-            <form onSubmit={handleLogin}>
+                <div className="login-heading">
+                    <span className="login-eyebrow">
+                        WELCOME BACK
+                    </span>
 
-                <input
-                    type="email"
-                    name="email"
-                    placeholder="Email address"
-                    value={formData.email}
-                    onChange={handleChange}
-                    required
-                />
+                    <h1>Login</h1>
 
-                <br /><br />
+                    <p>
+                        Your next favourite book is waiting for you.
+                    </p>
+                </div>
 
-                <input
-                    type="password"
-                    name="password"
-                    placeholder="Password"
-                    value={formData.password}
-                    onChange={handleChange}
-                    required
-                />
+                <form onSubmit={handleLogin}>
 
-                <br /><br />
+                    <div className="login-field">
+                        <label htmlFor="email">Email Address</label>
 
-                <button type="submit" disabled={loading}>
-                    {loading ? "Logging in..." : "Login"}
-                </button>
+                        <input
+                            id="email"
+                            type="email"
+                            name="email"
+                            placeholder="Enter your email"
+                            value={formData.email}
+                            onChange={handleChange}
+                            required
+                        />
+                    </div>
 
-            </form>
+                    <div className="login-field">
+                        <label htmlFor="password">Password</label>
 
-            {error && (
-                <p style={{ color: "red" }}>
-                    {error}
+                        <input
+                            id="password"
+                            type="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            value={formData.password}
+                            onChange={handleChange}
+                            required
+                        />
+                    </div>
+
+                    {error && (
+                        <p className="login-error">{error}</p>
+                    )}
+
+                    <button
+                        type="submit"
+                        className="login-button"
+                        disabled={loading}
+                    >
+                        {loading ? "Logging in..." : "Login"}
+                    </button>
+
+                </form>
+
+                <p className="login-register">
+                    Don't have an account?{" "}
+                    <span onClick={() => navigate("/register")}>
+                        Register
+                    </span>
                 </p>
-            )}
+
+            </div>
 
         </div>
     );

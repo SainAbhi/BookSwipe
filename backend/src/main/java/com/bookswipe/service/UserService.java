@@ -33,20 +33,33 @@ public class UserService {
                     "Email is already registered");
         }
 
-        // 2. Create a new User object
+        // 2. Get requested role (default to READER)
+        UserRole role = request.getRole();
+
+        if (role == null) {
+            role = UserRole.READER;
+        }
+
+        // 3. Prevent public ADMIN registration
+        if (role == UserRole.ADMIN) {
+            throw new IllegalArgumentException(
+                    "ADMIN registration is not allowed");
+        }
+
+        // 4. Create new user
         User user = new User();
 
         user.setName(request.getName());
         user.setEmail(request.getEmail());
 
-        // 3. Hash the password
+        // 5. Hash password
         user.setPassword(
                 passwordEncoder.encode(request.getPassword()));
 
-        // 4. Assign default role
-        user.setRole(UserRole.READER);
+        // 6. Assign selected role
+        user.setRole(role);
 
-        // 5. Save user in PostgreSQL
+        // 7. Save user
         return userRepository.save(user);
     }
 

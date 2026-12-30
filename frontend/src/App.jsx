@@ -60,7 +60,20 @@ function App() {
 
                 <Route
                     path="/books/:id"
-                    element={<BookDetails />}
+                    element={
+                        <ProtectedRoute>
+                            <BookDetails />
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
+                    path="/catalogue"
+                    element={
+                        <ProtectedRoute>
+                            <BookCatalogue />
+                        </ProtectedRoute>
+                    }
                 />
 
 
@@ -76,9 +89,6 @@ function App() {
                     <Route path="books" element={<MyBooks />} />
                     <Route path="add-book" element={<AddBook />} />
                 </Route>
-
-
-                <Route path="/catalogue" element={<BookCatalogue />} />
 
                 <Route path="*" element={<NotFound />} />
 

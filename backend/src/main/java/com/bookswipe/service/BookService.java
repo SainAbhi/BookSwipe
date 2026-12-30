@@ -1,6 +1,7 @@
 
 package com.bookswipe.service;
 
+import com.bookswipe.dto.BookResponseDTO;
 import com.bookswipe.enums.BookVerificationStatus;
 import com.bookswipe.enums.UserRole;
 import com.bookswipe.model.Book;
@@ -10,8 +11,13 @@ import com.bookswipe.repository.UserRepository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.GetMapping;
+
+import java.time.LocalDateTime;
 
 @Service
 public class BookService {
@@ -315,6 +321,19 @@ public class BookService {
         public List<Book> getVerifiedBooks() {
                 return bookRepository.findByVerificationStatus(
                                 BookVerificationStatus.VERIFIED);
+        }
+
+        // Get books available for a particular user's discovery
+        public List<Book> getDiscoverableBooks(String email) {
+
+                User user = getUser(email);
+
+                LocalDateTime cooldownTime = LocalDateTime.now().minusDays(7);
+
+                return bookRepository.findDiscoverableBooks(
+                                user.getId(),
+                                BookVerificationStatus.VERIFIED,
+                                cooldownTime);
         }
 
         // Get a book only if it is verified

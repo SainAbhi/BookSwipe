@@ -4,14 +4,9 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(
-    name = "swipes",
-    uniqueConstraints = {
-        @UniqueConstraint(
-            columnNames = {"user_id", "book_id"}
-        )
-    }
-)
+@Table(name = "swipes", uniqueConstraints = {
+        @UniqueConstraint(columnNames = { "user_id", "book_id" })
+})
 public class Swipe {
 
     @Id
@@ -69,5 +64,9 @@ public class Swipe {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 }

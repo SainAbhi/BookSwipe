@@ -65,10 +65,13 @@ public class BookController {
         return book;
     }
 
+    // GET personalized discovery books
     @GetMapping
-    public ResponseEntity<List<BookResponseDTO>> getAllBooks() {
+    public ResponseEntity<List<BookResponseDTO>> getAllBooks(
+            Authentication authentication) {
 
-        List<BookResponseDTO> books = bookService.getVerifiedBooks()
+        List<BookResponseDTO> books = bookService
+                .getDiscoverableBooks(authentication.getName())
                 .stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
@@ -76,6 +79,20 @@ public class BookController {
         return ResponseEntity.ok(books);
     }
 
+    // GET complete verified book catalogue
+    @GetMapping("/catalogue")
+    public ResponseEntity<List<BookResponseDTO>> getCatalogue() {
+
+        List<BookResponseDTO> books = bookService
+                .getVerifiedBooks()
+                .stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+
+        return ResponseEntity.ok(books);
+    }
+
+    // GET a verified book by ID
     @GetMapping("/{id}")
     public ResponseEntity<BookResponseDTO> getBookById(
             @PathVariable Long id) {
@@ -85,11 +102,13 @@ public class BookController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    // GET books submitted by authenticated author
     @GetMapping("/my-books")
     public ResponseEntity<List<BookResponseDTO>> getMyBooks(
             Authentication authentication) {
 
-        List<BookResponseDTO> books = bookService.getMyBooks(authentication.getName())
+        List<BookResponseDTO> books = bookService
+                .getMyBooks(authentication.getName())
                 .stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());

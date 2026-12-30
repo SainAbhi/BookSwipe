@@ -20,3 +20,11 @@ export function updateBook(id, bookData) {
 export function deleteBook(id) {
     return api.delete(`/books/${id}`);
 }
+
+export function getBookById(id) {
+    return api.get(`/books/${id}`);
+}
+
+export function getCatalogueBooks() {
+    return api.get("/books/catalogue");
+}

@@ -1,0 +1,127 @@
+.author-dashboard {
+    width: min(1100px, 92%);
+    margin: 45px auto;
+    color: #17233b;
+}
+
+.dashboard-welcome {
+    background: #17233b;
+    color: white;
+    padding: 45px;
+    border-radius: 18px;
+}
+
+.dashboard-label {
+    color: #d5b36c;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.dashboard-welcome h1 {
+    font-family: Georgia, serif;
+    font-size: 36px;
+    margin: 18px 0 12px;
+}
+
+.dashboard-welcome p {
+    color: #d5d9e2;
+    line-height: 1.7;
+    max-width: 600px;
+}
+
+.dashboard-welcome button {
+    margin-top: 25px;
+    padding: 13px 22px;
+    background: #b18a43;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.dashboard-welcome button:hover {
+    background: #96702e;
+}
+
+.dashboard-section {
+    margin-top: 40px;
+}
+
+.dashboard-section h2 {
+    font-family: Georgia, serif;
+    margin-bottom: 20px;
+}
+
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.dashboard-card {
+    background: white;
+    padding: 28px;
+    border-radius: 14px;
+    box-shadow: 0 5px 20px rgba(23, 35, 59, 0.06);
+}
+
+.dashboard-icon {
+    font-size: 35px;
+    margin-bottom: 15px;
+}
+
+.dashboard-card h3 {
+    font-family: Georgia, serif;
+    margin-bottom: 10px;
+}
+
+.dashboard-card p {
+    color: #777;
+    line-height: 1.6;
+    min-height: 50px;
+}
+
+.dashboard-card button {
+    margin-top: 20px;
+    background: none;
+    border: none;
+    color: #96702e;
+    font-weight: 700;
+}
+
+.dashboard-card button:hover {
+    color: #17233b;
+}
+
+.dashboard-note {
+    margin-top: 30px;
+    padding: 25px;
+    background: #f0ede5;
+    border-left: 4px solid #b18a43;
+    border-radius: 8px;
+}
+
+.dashboard-note h3 {
+    font-family: Georgia, serif;
+    margin-bottom: 10px;
+}
+
+.dashboard-note p {
+    color: #626262;
+    line-height: 1.7;
+}
+
+@media (max-width: 650px) {
+    .dashboard-welcome {
+        padding: 28px;
+    }
+
+    .dashboard-welcome h1 {
+        font-size: 28px;
+    }
+
+    .dashboard-cards {
+        grid-template-columns: 1fr;
+    }
+}

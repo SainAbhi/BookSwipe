@@ -1,58 +1,112 @@
 
 import { useState, useEffect } from "react";
-import { getAllBooks } from "../services/bookService";
+import { getCatalogueBooks } from "../services/bookService";
+import { useNavigate } from "react-router";
+import "./BookCatalogue.css";
 
 function BookCatalogue() {
+    const navigate = useNavigate();
+
     const [books, setBooks] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
-    // Function to fetch books
     async function fetchBooks() {
         setLoading(true);
         setError("");
 
         try {
-            const response = await getAllBooks();
+            const response = await getCatalogueBooks();
             setBooks(response.data);
         } catch (err) {
-            console.error("Error fetching books:", err);
+            console.error("Error fetching catalogue:", err);
             setError("Unable to load books. Please try again.");
         } finally {
             setLoading(false);
         }
     }
 
-    // Fetch books when component loads
     useEffect(() => {
         fetchBooks();
     }, []);
 
     return (
-        <div>
-            <h2>Book Catalogue</h2>
+        <main className="catalogue-container">
 
-            <button onClick={fetchBooks} disabled={loading}>
-                {loading ? "Refreshing..." : "Refresh Books"}
-            </button>
+            <section className="catalogue-heading">
+                <span>EXPLORE THE COLLECTION</span>
+                <h1>Book Catalogue</h1>
+                <p>
+                    Explore stories, discover authors and find your next read.
+                </p>
+            </section>
+
+            <div className="catalogue-toolbar">
+                <p>{books.length} verified books</p>
+
+                <button
+                    onClick={fetchBooks}
+                    disabled={loading}
+                >
+                    {loading ? "Refreshing..." : "Refresh Books"}
+                </button>
+            </div>
 
             {loading ? (
-                <p>Loading books...</p>
+                <p className="catalogue-message">
+                    Loading your library...
+                </p>
             ) : error ? (
-                <p>{error}</p>
+                <p className="catalogue-error">{error}</p>
             ) : books.length === 0 ? (
-                <p>No books available right now.</p>
+                <div className="catalogue-empty">
+                    <span>📚</span>
+                    <h2>No books available yet</h2>
+                    <p>Check back later for new discoveries.</p>
+                </div>
             ) : (
-                books.map((book) => (
-                    <div key={book.id}>
-                        <h3>{book.title}</h3>
-                        <p>Author: {book.author}</p>
-                        <p>Genre: {book.genre}</p>
-                        <hr />
-                    </div>
-                ))
+                <div className="catalogue-grid">
+                    {books.map(book => (
+                        <article
+                            className="catalogue-card"
+                            key={book.id}
+                        >
+                            <div className="catalogue-cover">
+                                {book.coverImage ? (
+                                    <img
+                                        src={book.coverImage}
+                                        alt={book.title}
+                                    />
+                                ) : (
+                                    <span>📖</span>
+                                )}
+                            </div>
+
+                            <div className="catalogue-card-content">
+                                <span className="catalogue-genre">
+                                    {book.genre}
+                                </span>
+
+                                <h2>{book.title}</h2>
+
+                                <p className="catalogue-author">
+                                    By {book.author}
+                                </p>
+
+                                <button
+                                    onClick={() =>
+                                        navigate(`/books/${book.id}`)
+                                    }
+                                >
+                                    View Details
+                                </button>
+                            </div>
+                        </article>
+                    ))}
+                </div>
             )}
-        </div>
+
+        </main>
     );
 }
 
