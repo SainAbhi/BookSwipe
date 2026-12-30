@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import {
     getPendingBooks,
@@ -12,6 +13,38 @@ function AdminDashboard() {
     const [error, setError] = useState("");
     const [processingId, setProcessingId] = useState(null);
 
+    // Initial data loading
+    useEffect(() => {
+        let ignore = false;
+
+        async function loadBooks() {
+            try {
+                const response = await getPendingBooks();
+
+                if (!ignore) {
+                    setBooks(response.data);
+                }
+            } catch (err) {
+                console.error("Error fetching pending books:", err);
+
+                if (!ignore) {
+                    setError("Unable to load pending books.");
+                }
+            } finally {
+                if (!ignore) {
+                    setLoading(false);
+                }
+            }
+        }
+
+        loadBooks();
+
+        return () => {
+            ignore = true;
+        };
+    }, []);
+
+    // Refresh pending books
     async function fetchBooks() {
         try {
             setLoading(true);
@@ -20,15 +53,12 @@ function AdminDashboard() {
             const response = await getPendingBooks();
             setBooks(response.data);
         } catch (err) {
+            console.error("Error fetching pending books:", err);
             setError("Unable to load pending books.");
         } finally {
             setLoading(false);
         }
     }
-
-    useEffect(() => {
-        fetchBooks();
-    }, []);
 
     async function handleVerification(id, status) {
         if (processingId !== null) return;
@@ -52,6 +82,7 @@ function AdminDashboard() {
                 previous.filter(book => book.id !== id)
             );
         } catch (err) {
+            console.error("Error updating book status:", err);
             alert("Unable to update book status.");
         } finally {
             setProcessingId(null);

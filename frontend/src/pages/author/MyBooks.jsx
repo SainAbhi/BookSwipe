@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { getMyBooks, deleteBook } from "../../services/bookService";
@@ -10,20 +11,52 @@ function MyBooks() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
+    // Initial data loading
+    useEffect(() => {
+        let ignore = false;
+
+        async function loadBooks() {
+            try {
+                const response = await getMyBooks();
+
+                if (!ignore) {
+                    setBooks(response.data);
+                }
+            } catch (err) {
+                console.error("Error fetching author's books:", err);
+
+                if (!ignore) {
+                    setError("Unable to load your books.");
+                }
+            } finally {
+                if (!ignore) {
+                    setLoading(false);
+                }
+            }
+        }
+
+        loadBooks();
+
+        return () => {
+            ignore = true;
+        };
+    }, []);
+
+    // Refresh books
     async function fetchBooks() {
         try {
+            setLoading(true);
+            setError("");
+
             const response = await getMyBooks();
             setBooks(response.data);
         } catch (err) {
+            console.error("Error fetching author's books:", err);
             setError("Unable to load your books.");
         } finally {
             setLoading(false);
         }
     }
-
-    useEffect(() => {
-        fetchBooks();
-    }, []);
 
     async function handleDelete(id) {
         if (!window.confirm("Are you sure you want to delete this book?")) {
@@ -37,6 +70,7 @@ function MyBooks() {
                 previousBooks.filter(book => book.id !== id)
             );
         } catch (err) {
+            console.error("Error deleting book:", err);
             alert("Unable to delete book.");
         }
     }

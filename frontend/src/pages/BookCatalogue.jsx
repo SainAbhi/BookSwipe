@@ -11,6 +11,38 @@ function BookCatalogue() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
+    // Initial data loading
+    useEffect(() => {
+        let ignore = false;
+
+        async function loadBooks() {
+            try {
+                const response = await getCatalogueBooks();
+
+                if (!ignore) {
+                    setBooks(response.data);
+                }
+            } catch (err) {
+                console.error("Error fetching catalogue:", err);
+
+                if (!ignore) {
+                    setError("Unable to load books. Please try again.");
+                }
+            } finally {
+                if (!ignore) {
+                    setLoading(false);
+                }
+            }
+        }
+
+        loadBooks();
+
+        return () => {
+            ignore = true;
+        };
+    }, []);
+
+    // Refresh button
     async function fetchBooks() {
         setLoading(true);
         setError("");
@@ -25,10 +57,6 @@ function BookCatalogue() {
             setLoading(false);
         }
     }
-
-    useEffect(() => {
-        fetchBooks();
-    }, []);
 
     return (
         <main className="catalogue-container">
